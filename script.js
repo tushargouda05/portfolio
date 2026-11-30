@@ -23,6 +23,123 @@ const projectCards = document.querySelector("#project-cards");
 const filterButtons = document.querySelectorAll(".filter-button");
 const menuToggle = document.querySelector(".menu-toggle");
 const navLinks = document.querySelector("#nav-links");
+const themeToggle = document.querySelector("#theme-toggle");
+const repoCards = document.querySelector("#repo-cards");
+const repoStatus = document.querySelector("#repo-status");
+
+function applyTheme(theme) {
+  const isDark = theme === "dark";
+  document.body.classList.toggle("dark", isDark);
+  themeToggle.innerHTML = isDark
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>'
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.5 8.5 0 1 0 20.2 15.4Z"/></svg>';
+  const actionLabel = isDark ? "Switch to light theme" : "Switch to dark theme";
+  themeToggle.setAttribute("aria-label", actionLabel);
+  themeToggle.title = actionLabel;
+}
+
+try {
+  applyTheme(localStorage.getItem("theme") === "dark" ? "dark" : "light");
+} catch {
+  applyTheme("light");
+}
+
+themeToggle.addEventListener("click", () => {
+  const nextTheme = document.body.classList.contains("dark") ? "light" : "dark";
+  applyTheme(nextTheme);
+  try {
+    localStorage.setItem("theme", nextTheme);
+  } catch {
+    // The theme still changes for this page view when storage is unavailable.
+  }
+});
+
+async function loadRepos() {
+  repoStatus.textContent = "Loading repositories...";
+  repoCards.replaceChildren();
+
+  try {
+    const response = await fetch("https://api.github.com/users/tushargouda05/repos?per_page=100&sort=updated", {
+      headers: { Accept: "application/vnd.github+json" }
+    });
+
+    if (!response.ok) {
+      throw new Error(`GitHub returned status ${response.status}`);
+    }
+
+    const repos = await response.json();
+    if (!Array.isArray(repos)) {
+      throw new Error("GitHub returned an unexpected response");
+    }
+
+    repos.sort((a, b) => b.stargazers_count - a.stargazers_count);
+
+    if (repos.length === 0) {
+      repoStatus.textContent = "No public repositories were found for this account.";
+      return;
+    }
+
+    const fragment = document.createDocumentFragment();
+    repos.forEach((repo) => {
+      const row = document.createElement("a");
+      row.className = "repo-row";
+      row.href = repo.html_url;
+      row.target = "_blank";
+      row.rel = "noopener noreferrer";
+
+      const heading = document.createElement("div");
+      heading.className = "repo-heading";
+      const title = document.createElement("h3");
+      title.className = "repo-name";
+      title.textContent = repo.name;
+
+      const visibility = document.createElement("span");
+      visibility.className = "repo-visibility";
+      visibility.textContent = "Public";
+      heading.append(title, visibility);
+
+      const description = document.createElement("p");
+      description.className = "repo-description";
+      description.textContent = repo.description || "No description yet.";
+
+      const meta = document.createElement("div");
+      meta.className = "repo-meta";
+
+      const language = document.createElement("span");
+      language.className = "repo-language";
+      const languageDot = document.createElement("span");
+      languageDot.className = "language-dot";
+      languageDot.setAttribute("aria-hidden", "true");
+      const languageColors = {
+        JavaScript: "#f1e05a", TypeScript: "#3178c6", Python: "#3572a5",
+        HTML: "#e34c26", CSS: "#663399", Java: "#b07219", "C++": "#f34b7d",
+        "C#": "#178600", Ruby: "#701516", Go: "#00add8", PHP: "#4f5d95"
+      };
+      languageDot.style.backgroundColor = languageColors[repo.language] || "#8b949e";
+      language.textContent = repo.language || "Language not specified";
+      language.prepend(languageDot);
+
+      const stars = document.createElement("span");
+      stars.textContent = `★ ${repo.stargazers_count} stars`;
+
+      const updated = document.createElement("span");
+      const updatedDate = new Date(repo.updated_at);
+      updated.textContent = `Updated ${Number.isNaN(updatedDate.valueOf()) ? "recently" : updatedDate.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}`;
+
+      meta.append(language, stars, updated);
+      row.append(heading, description, meta);
+      fragment.append(row);
+    });
+
+    repoCards.append(fragment);
+    repoStatus.textContent = `Showing ${repos.length} public ${repos.length === 1 ? "repository" : "repositories"}, sorted by stars.`;
+  } catch (error) {
+    console.warn("Unable to load GitHub repositories:", error);
+    repoStatus.textContent = "Sorry, repositories could not be loaded right now. Please try again later.";
+  }
+}
+
+loadRepos();
 
 function renderProjects(filter = "All") {
   const visibleProjects = filter === "All"

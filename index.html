@@ -2,14 +2,8 @@
 <html lang="en">
 
 <head>
-  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-5WQJLPDD"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag() { dataLayer.push(arguments); }
-    gtag('js', new Date());
-  </script>
+
   <meta charset="UTF-8">
-  <meta name="google-site-verification" content="H2ZMalu6YJ4dmi9AOsm0-4TyRX-NMexUp3vtY56GpyI" />
   <title>Tushar | Portfolio</title>
   <link rel="stylesheet" href="style.css">
 </head>
@@ -26,8 +20,10 @@
       <ul class="nav-links" id="nav-links">
         <li><a href="#about">About</a></li>
         <li><a href="#projects">Projects</a></li>
+        <li><a href="#repos">GitHub</a></li>
         <li><a href="#contact">Contact</a></li>
       </ul>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark theme">Dark mode</button>
     </nav>
   </header>
 
@@ -65,6 +61,13 @@
         <button class="filter-button" type="button" data-filter="JavaScript" aria-pressed="false">JavaScript</button>
       </div>
       <div class="cards" id="project-cards" aria-live="polite"></div>
+    </section>
+
+    <section id="repos">
+      <h2>My GitHub Repos</h2>
+      <p class="repo-intro">A selection of my public repositories, loaded directly from GitHub.</p>
+      <p id="repo-status" class="repo-status" role="status" aria-live="polite">Loading repositories...</p>
+      <div class="repo-list" id="repo-cards"></div>
     </section>
 
     <section id="contact">
