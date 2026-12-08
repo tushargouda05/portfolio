@@ -188,7 +188,7 @@ contactForm.addEventListener("submit", (event) => {
     return;
   }
 
-  formSuccess.textContent = "Thanks! Your message passed validation. This demo form does not send email yet.";
+  formSuccess.textContent = "Thanks! Your message passed validation. Email sending is not connected in this demo yet.";
   contactForm.reset();
   formFields.forEach((field) => {
     field.error.textContent = "";
@@ -277,3 +277,21 @@ if (linkedinLink) {
     }
   });
 }
+
+const contactDialog = document.querySelector("#contact-dialog");
+const openPopupButton = document.querySelector("#openPopup");
+const closePopupButton = document.querySelector("#closePopup");
+
+openPopupButton.addEventListener("click", () => {
+  formSuccess.textContent = "";
+  contactDialog.showModal();
+  formFields[0].input.focus();
+});
+
+closePopupButton.addEventListener("click", () => contactDialog.close());
+
+contactDialog.addEventListener("click", (event) => {
+  if (event.target === contactDialog) contactDialog.close();
+});
+
+contactDialog.addEventListener("close", () => openPopupButton.focus());
