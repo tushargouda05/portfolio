@@ -141,6 +141,68 @@ async function loadRepos() {
 
 loadRepos();
 
+const contactForm = document.querySelector("#contact-form");
+const formSuccess = document.querySelector("#form-success");
+const formFields = [
+  {
+    input: document.querySelector("#contact-name"),
+    error: document.querySelector("#name-error"),
+    validate(value) {
+      return value.trim() ? "" : "Please enter your name.";
+    }
+  },
+  {
+    input: document.querySelector("#contact-email"),
+    error: document.querySelector("#email-error"),
+    validate(value) {
+      if (!value.trim()) return "Please enter your email address.";
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim())
+        ? ""
+        : "Enter a valid email address, such as name@example.com.";
+    }
+  },
+  {
+    input: document.querySelector("#contact-message"),
+    error: document.querySelector("#message-error"),
+    validate(value) {
+      if (!value.trim()) return "Please enter a message.";
+      return value.trim().length >= 20 ? "" : "Your message must be at least 20 characters.";
+    }
+  }
+];
+
+function validateField(field) {
+  const message = field.validate(field.input.value);
+  field.error.textContent = message;
+  field.input.setAttribute("aria-invalid", String(Boolean(message)));
+  return !message;
+}
+
+contactForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  formSuccess.textContent = "";
+
+  const invalidFields = formFields.filter((field) => !validateField(field));
+  if (invalidFields.length > 0) {
+    invalidFields[0].input.focus();
+    return;
+  }
+
+  formSuccess.textContent = "Thanks! Your message passed validation. This demo form does not send email yet.";
+  contactForm.reset();
+  formFields.forEach((field) => {
+    field.error.textContent = "";
+    field.input.setAttribute("aria-invalid", "false");
+  });
+});
+
+formFields.forEach((field) => {
+  field.input.addEventListener("input", () => {
+    if (field.input.getAttribute("aria-invalid") === "true") validateField(field);
+    formSuccess.textContent = "";
+  });
+});
+
 function renderProjects(filter = "All") {
   const visibleProjects = filter === "All"
     ? projects
