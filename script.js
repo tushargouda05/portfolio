@@ -1,6 +1,6 @@
 const projects = [
   {
-    title: "Problem Solver",
+    title: "SolveNest",
     description: "A community Q&A platform where users share problems, collect solutions, and react to answers. Built with React, Express, and MongoDB, with authentication, search, category filters, and notifications.",
     tags: ["JavaScript"],
     link: "https://problem-solver-vert.vercel.app/"
@@ -26,6 +26,20 @@ const navLinks = document.querySelector("#nav-links");
 const themeToggle = document.querySelector("#theme-toggle");
 const repoCards = document.querySelector("#repo-cards");
 const repoStatus = document.querySelector("#repo-status");
+const heroRole = document.querySelector("#hero-role");
+
+if (heroRole && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const roles = ["web developer", "problem solver", "curious builder"];
+  let roleIndex = 0;
+
+  window.setInterval(() => {
+    roleIndex = (roleIndex + 1) % roles.length;
+    heroRole.classList.remove("is-changing");
+    heroRole.textContent = roles[roleIndex];
+    void heroRole.offsetWidth;
+    heroRole.classList.add("is-changing");
+  }, 3200);
+}
 
 function applyTheme(theme) {
   const isDark = theme === "dark";
