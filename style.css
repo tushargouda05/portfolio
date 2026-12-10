@@ -227,6 +227,9 @@ body.dark .site-header {
 
 /* ---------- Hero ---------- */
 .hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   text-align: center;
   min-height: min(68vh, 680px);
   display: flex;
@@ -234,6 +237,30 @@ body.dark .site-header {
   align-items: center;
   justify-content: center;
   padding: 6rem 1.5rem 5rem;
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: -18%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 22% 38%, rgba(105, 65, 198, 0.18), transparent 33%),
+    radial-gradient(ellipse at 78% 64%, rgba(23, 92, 211, 0.12), transparent 34%);
+  filter: blur(24px);
+  animation: hero-ambient-drift 18s ease-in-out infinite alternate;
+}
+
+body.dark .hero::before {
+  background:
+    radial-gradient(ellipse at 22% 38%, rgba(137, 110, 217, 0.22), transparent 34%),
+    radial-gradient(ellipse at 78% 64%, rgba(44, 105, 186, 0.16), transparent 36%);
+}
+
+@keyframes hero-ambient-drift {
+  from { transform: translate3d(-1.5%, 1%, 0) scale(0.96); }
+  to { transform: translate3d(1.5%, -1%, 0) scale(1.04); }
 }
 
 .hero h1 {
